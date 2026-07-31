@@ -11,660 +11,431 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/jpeg" href="e446f591924f3abe57fcc9e88b758b38.jpg">
   <link rel="apple-touch-icon" href="e446f591924f3abe57fcc9e88b758b38.jpg">
-  <style>
-    * { margin:0; padding:0; box-sizing:border-box; }
-    :root {
-      --primary: #F97316; --primary-light: #FED7AA; --success: #10B981; --danger: #EF4444;
-      --warning: #F59E0B; --bg: #fff5f0;
-      --card-bg: rgba(255,255,255,.85);
-      --text-primary: #1F2937; --text-secondary: #6B7280; --text-muted: #9CA3AF;
-      --shadow: 0 2px 16px rgba(0,0,0,.06);
-      --radius: 16px; --safe-bottom: env(safe-area-inset-bottom, 12px);
-    }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-      background: linear-gradient(180deg, #fff5f0 0%, #fff1e6 40%, #ffedd5 100%); color: var(--text-primary); font-size: 14px;
-      line-height:1.6; -webkit-tap-highlight-color: transparent;
-      overscroll-behavior: none;
-    }
-    .container { padding: 16px 16px 120px; min-height: 100vh; }
-    /* Cards */
-    .card {
-      background: rgba(255,255,255,.72);
-      backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%);
-      border-radius: var(--radius); box-shadow: 0 4px 24px rgba(0,0,0,.05), 0 1px 3px rgba(0,0,0,.04);
-      padding: 18px; margin-bottom: 16px; overflow: hidden;
-      border: 1px solid rgba(255,255,255,.7);
-    }
-    /* Slogan */
-    .slogan-card {
-      text-align: center; padding: 22px 18px;
-      background: linear-gradient(135deg, rgba(249,115,22,.08), rgba(254,215,170,.06));
-      border: 1px solid rgba(249,115,22,.12); margin-bottom: 18px;
-    }
-    .slogan-text { font-size: 16px; color: var(--primary); font-weight: 500; letter-spacing: 1px; }
-    /* Stats Grid */
-    .stats-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .stats-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-    .stat-card { text-align: center; padding: 20px 12px; }
-    .stat-card.profit-bg {
-      background: linear-gradient(135deg, rgba(249,115,22,.07), rgba(254,215,170,.04));
-      border: 1px solid rgba(249,115,22,.14);
-    }
-    .stat-label { font-size:13px; color: var(--text-muted); display:block; margin-bottom:6px; }
-    .stat-value { font-size:24px; font-weight:700; display:block; }
-    .profit-text { color: var(--success); }
-    .loss-text { color: var(--danger); }
-    .neutral-text { color: var(--text-secondary); }
-    /* Period */
-    .period-row { display: flex; gap: 10px; margin-bottom: 16px; }
-    .period-card { flex:1; padding: 18px; }
-    .period-title { font-size:14px; color: var(--text-secondary); display:block; margin-bottom:10px; }
-    .period-stats { display:flex; justify-content:space-between; }
-    .period-item { text-align:center; flex:1; }
-    .period-amount { font-size:22px; font-weight:700; display:block; }
-    .period-sub { font-size:12px; color: var(--text-muted); display:block; margin-top:2px; }
-    .period-divider { width:1px; background:#E5E7EB; }
-    /* Collapse */
-    .collapse-header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 16px 0; cursor: pointer; border-bottom: 1px solid #F3F4F6;
-    }
-    .collapse-title { font-size:15px; font-weight:600; color: var(--text-primary); }
-    .collapse-arrow { font-size:12px; color: var(--text-muted); transition: transform .25s; }
-    .collapse-arrow.open { transform: rotate(180deg); }
-    .collapse-body { overflow:hidden; max-height:0; transition: max-height .35s ease; }
-    .collapse-body.show { max-height: 1200px; }
-    .summary-table { width:100%; border-collapse:collapse; margin-top:12px; }
-    .summary-table th { font-size:12px; color:var(--text-muted); font-weight:500; text-align:center; padding:8px 4px; border-bottom:1px solid #F3F4F6; }
-    .summary-table td { font-size:13px; text-align:center; padding:8px 4px; border-bottom:1px solid #F9FAFB; }
-    .summary-table .prof { color:var(--success); font-weight:600; }
-    .summary-table .loss { color:var(--danger); font-weight:600; }
-    /* Settings */
-    .setting-row { display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid #F3F4F6; }
-    .setting-row:last-child { border-bottom:none; }
-    .setting-info { display:flex; flex-direction:column; gap:2px; }
-    .setting-label { font-size:14px; color:var(--text-primary); font-weight:500; }
-    .setting-hint { font-size:11px; color:var(--text-muted); }
-    .setting-control { flex-shrink:0; margin-left:16px; }
-    .setting-input { width:64px; padding:8px 10px; border:1px solid #E5E7EB; border-radius:8px; font-size:15px; text-align:center; color:var(--text-primary); background:#F9FAFB; }
-    /* Form */
-    .form-title { font-size:18px; font-weight:700; text-align:center; margin-bottom:22px; display:block; }
-    .form-item { margin-bottom:20px; width:100%; min-width:0; }
-    .form-label { font-size:13px; color:var(--text-secondary); display:block; margin-bottom:8px; }
-    .input-wrap { display:flex; align-items:center; background:#F9FAFB; border-radius:12px; border:1px solid #E5E7EB; padding:0 14px; }
-    .input-wrap input { flex:1; padding:12px 0; font-size:14px; color:var(--text-primary); border:none; background:none; outline:none; }
-    .input-wrap input::placeholder { color: var(--text-muted); }
-    .amount-hint { font-size:13px; font-weight:600; width:28px; flex-shrink:0; }
-    .amount-hint.win { color: var(--success); }
-    .amount-hint.lose { color: var(--danger); }
-    .date-input { padding:12px 0; font-size:14px; color:var(--text-primary); width:100%; min-width:0; border:none; background:none; outline:none; -webkit-appearance:none; }
-    .btn-primary { width:100%; padding:16px; background:var(--primary); color:#fff; border:none; border-radius:12px; font-size:16px; font-weight:600; cursor:pointer; transition:.2s; }
-    .btn-primary:active { opacity:.85; transform:scale(.98); }
-    .btn-outline { width:100%; padding:14px; background:none; border:1.5px solid var(--primary); color:var(--primary); border-radius:12px; font-size:14px; font-weight:500; cursor:pointer; margin-top:10px; }
-    /* Tab Bar */
-    .tab-bar {
-      position:fixed; bottom:0; left:0; right:0; height:60px;
-      background: rgba(255,255,255,.8);
-      backdrop-filter: blur(30px) saturate(150%); -webkit-backdrop-filter: blur(30px) saturate(150%);
-      display:flex; align-items:center; justify-content:space-around;
-      border-top:1px solid rgba(249,115,22,.08);
-      padding-bottom: var(--safe-bottom); z-index:100;
-    }
-    .tab-item { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px 0; flex:1; cursor:pointer; }
-    .tab-icon { font-size:22px; margin-bottom:2px; }
-    .tab-text { font-size:11px; color:var(--text-muted); transition:.2s; }
-    .tab-item.active .tab-text { color:var(--primary); font-weight:600; }
-    /* Page visibility */
-    .page { display:none; }
-    .page.active { display:block; }
-    .bg-mascot {
-      position: fixed; bottom: 90px; right: 8px; width: 100px; height: 100px;
-      object-fit: contain; opacity: .25; pointer-events: none; z-index: 0;
-    }
-    /* Modal */
-    .modal-mask { position:fixed; top:0;left:0;right:0;bottom:0; background:rgba(0,0,0,.45); z-index:200; display:flex; align-items:flex-end; justify-content:center; }
-    .modal-content { width:100%; background:#fff; border-radius:20px 20px 0 0; padding:24px 20px; padding-bottom:calc(24px + var(--safe-bottom)); animation: slideUp .3s ease; }
-    @keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
-    .modal-title { font-size:17px; font-weight:700; text-align:center; margin-bottom:20px; }
-    .modal-actions { display:flex; gap:12px; margin-top:20px; }
-    .modal-actions button { flex:1; padding:14px; border:none; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer; }
-    .btn-cancel { background:#F3F4F6; color:var(--text-secondary); }
-    .btn-confirm { background:var(--primary); color:#fff; }
-    .btn-danger { background:var(--danger); color:#fff; }
-    /* Record list */
-    .record-item { padding:18px; margin-bottom:8px; }
-    .record-main { display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid #F3F4F6; }
-    .record-left { display:flex; flex-direction:column; gap:2px; }
-    .record-date { font-size:15px; font-weight:500; }
-    .record-cig { font-size:11px; color:var(--text-muted); }
-    .record-amount { font-size:18px; font-weight:700; }
-    .record-actions { display:flex; justify-content:flex-end; gap:20px; padding-top:12px; }
-    .action-btn { font-size:12px; padding:4px 12px; border-radius:8px; cursor:pointer; border:none; background:none; }
-    .edit-btn { color:var(--primary); background:rgba(249,115,22,.08); }
-    .delete-btn { color:var(--danger); background:rgba(239,68,68,.08); }
-    /* Recent section */
-    .recent-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding:0 4px; }
-    .recent-title { font-size:14px; color:var(--text-secondary); font-weight:500; }
-    .recent-link { font-size:12px; color:var(--primary); cursor:pointer; }
-    .recent-item { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #F9FAFB; font-size:13px; }
-    .summary-bar { padding:14px 18px; }
-    /* Toast */
-    .toast { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,.75); color:#fff; padding:12px 24px; border-radius:8px; font-size:14px; z-index:300; pointer-events:none; animation: fadeIn .2s; }
-    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
-    .empty-state { text-align:center; padding:60px 20px; }
-    .empty-icon { font-size:48px; display:block; margin-bottom:12px; }
-    .empty-text { font-size:14px; color:var(--text-muted); }
-    .bottom-spacer { height:40px; }
-    .install-banner { background:var(--primary); color:#fff; padding:12px 18px; border-radius:12px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; }
-    .install-banner.hidden { display:none; }
-    .install-btn { background:rgba(255,255,255,.25); color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; }
-  </style>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--primary:#F97316;--primary-light:#FED7AA;--success:#10B981;--danger:#EF4444;
+--warning:#F59E0B;--bg:#fff5f0;
+--card-bg:rgba(255,255,255,.85);
+--text-primary:#1F2937;--text-secondary:#6B7280;--text-muted:#9CA3AF;
+--shadow:0 2px 16px rgba(0,0,0,.06);
+--radius:16px;--safe-bottom:env(safe-area-inset-bottom,12px)
+}
+body{
+font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+background:linear-gradient(180deg,#fff5f0 0%,#fff1e6 40%,#ffedd5 100%);color:var(--text-primary);font-size:14px;
+line-height:1.6;-webkit-tap-highlight-color:transparent;overscroll-behavior:none
+}
+.container{padding:16px 16px 120px;min-height:100vh}
+.card{
+background:rgba(255,255,255,.72);
+backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);
+border-radius:var(--radius);box-shadow:0 4px 24px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.04);
+padding:18px;margin-bottom:16px;overflow:hidden;
+border:1px solid rgba(255,255,255,.7)
+}
+.slogan-card{
+text-align:center;padding:22px 18px;
+background:linear-gradient(135deg,rgba(249,115,22,.08),rgba(254,215,170,.06));
+border:1px solid rgba(249,115,22,.12);margin-bottom:18px
+}
+.slogan-text{font-size:16px;color:var(--primary);font-weight:500;letter-spacing:1px}
+.stats-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.stats-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat-card{text-align:center;padding:20px 12px}
+.stat-card.profit-bg{
+background:linear-gradient(135deg,rgba(249,115,22,.07),rgba(254,215,170,.04));
+border:1px solid rgba(249,115,22,.14)
+}
+.stat-label{font-size:13px;color:var(--text-muted);display:block;margin-bottom:6px}
+.stat-value{font-size:24px;font-weight:700;display:block}
+.profit-text{color:var(--success)}
+.loss-text{color:var(--danger)}
+.neutral-text{color:var(--text-secondary)}
+.period-row{display:flex;gap:10px;margin-bottom:16px}
+.period-card{flex:1;padding:18px}
+.period-title{font-size:14px;color:var(--text-secondary);display:block;margin-bottom:10px}
+.period-stats{display:flex;justify-content:space-between}
+.period-item{text-align:center;flex:1}
+.period-amount{font-size:22px;font-weight:700;display:block}
+.period-sub{font-size:12px;color:var(--text-muted);display:block;margin-top:2px}
+.period-divider{width:1px;background:#E5E7EB}
+.collapse-header{
+display:flex;justify-content:space-between;align-items:center;
+padding:16px 0;cursor:pointer;border-bottom:1px solid #F3F4F6
+}
+.collapse-title{font-size:15px;font-weight:600;color:var(--text-primary)}
+.collapse-arrow{font-size:12px;color:var(--text-muted);transition:transform .25s}
+.collapse-arrow.open{transform:rotate(180deg)}
+.collapse-body{overflow:hidden;max-height:0;transition:max-height .35s ease}
+.collapse-body.show{max-height:2000px}
+.summary-table{width:100%;border-collapse:collapse;margin-top:12px}
+.summary-table th{font-size:12px;color:var(--text-muted);font-weight:500;text-align:center;padding:8px 4px;border-bottom:1px solid #F3F4F6}
+.summary-table td{font-size:13px;text-align:center;padding:8px 4px;border-bottom:1px solid #F9FAFB}
+.summary-table .prof{color:var(--success);font-weight:600}
+.summary-table .loss{color:var(--danger);font-weight:600}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #F3F4F6}
+.setting-row:last-child{border-bottom:none}
+.setting-info{display:flex;flex-direction:column;gap:2px}
+.setting-label{font-size:14px;color:var(--text-primary);font-weight:500}
+.setting-hint{font-size:11px;color:var(--text-muted)}
+.setting-control{flex-shrink:0;margin-left:16px}
+.setting-input{width:64px;padding:8px 10px;border:1px solid #E5E7EB;border-radius:8px;font-size:15px;text-align:center;color:var(--text-primary);background:#F9FAFB}
+.form-title{font-size:18px;font-weight:700;text-align:center;margin-bottom:22px;display:block}
+.form-item{margin-bottom:20px;width:100%;min-width:0}
+.form-label{font-size:13px;color:var(--text-secondary);display:block;margin-bottom:8px}
+.input-wrap{display:flex;align-items:center;background:#F9FAFB;border-radius:12px;border:1px solid #E5E7EB;padding:0 14px}
+.input-wrap input{flex:1;padding:12px 0;font-size:14px;color:var(--text-primary);border:none;background:none;outline:none}
+.input-wrap input::placeholder{color:var(--text-muted)}
+.input-wrap select{width:100%;padding:12px 0;font-size:14px;color:var(--text-primary);border:none;background:none;outline:none;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M3 5l3 3 3-3' fill='none' stroke='%239CA3AF' stroke-width='1.5'/></svg>");background-repeat:no-repeat;background-position:right 4px center;padding-right:20px}
+.amount-hint{font-size:13px;font-weight:600;width:28px;flex-shrink:0}
+.amount-hint.win{color:var(--success)}
+.amount-hint.lose{color:var(--danger)}
+.date-input{padding:12px 0;font-size:14px;color:var(--text-primary);width:100%;min-width:0;border:none;background:none;outline:none;-webkit-appearance:none}
+.btn-primary{width:100%;padding:16px;background:var(--primary);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-primary:active{opacity:.85;transform:scale(.98)}
+.btn-outline{width:100%;padding:14px;background:none;border:1.5px solid var(--primary);color:var(--primary);border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;margin-top:10px}
+.tab-bar{
+position:fixed;bottom:0;left:0;right:0;height:60px;
+background:rgba(255,255,255,.8);
+backdrop-filter:blur(30px) saturate(150%);-webkit-backdrop-filter:blur(30px) saturate(150%);
+display:flex;align-items:center;justify-content:space-around;
+border-top:1px solid rgba(249,115,22,.08);
+padding-bottom:var(--safe-bottom);z-index:100
+}
+.tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0;flex:1;cursor:pointer}
+.tab-icon{font-size:22px;margin-bottom:2px}
+.tab-text{font-size:11px;color:var(--text-muted);transition:.2s}
+.tab-item.active .tab-text{color:var(--primary);font-weight:600}
+.page{display:none}
+.page.active{display:block}
+.bg-mascot{
+position:fixed;bottom:90px;right:8px;width:100px;height:100px;
+object-fit:contain;opacity:.25;pointer-events:none;z-index:0
+}
+.modal-mask{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.modal-content{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:24px 20px;padding-bottom:calc(24px + var(--safe-bottom));animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-title{font-size:17px;font-weight:700;text-align:center;margin-bottom:20px}
+.modal-actions{display:flex;gap:12px;margin-top:20px}
+.modal-actions button{flex:1;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer}
+.btn-cancel{background:#F3F4F6;color:var(--text-secondary)}
+.btn-confirm{background:var(--primary);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.record-item{padding:18px;margin-bottom:8px}
+.record-main{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid #F3F4F6}
+.record-left{display:flex;flex-direction:column;gap:2px}
+.record-date{font-size:15px;font-weight:500}
+.record-tags{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.record-cig{font-size:11px;color:var(--text-muted)}
+.record-amount{font-size:18px;font-weight:700;text-align:right}
+.record-actions{display:flex;justify-content:flex-end;gap:20px;padding-top:12px}
+.action-btn{font-size:12px;padding:4px 12px;border-radius:8px;cursor:pointer;border:none;background:none}
+.edit-btn{color:var(--primary);background:rgba(249,115,22,.08)}
+.delete-btn{color:var(--danger);background:rgba(239,68,68,.08)}
+.recent-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 4px}
+.recent-title{font-size:14px;color:var(--text-secondary);font-weight:500}
+.recent-link{font-size:12px;color:var(--primary);cursor:pointer}
+.recent-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F9FAFB;font-size:13px}
+.summary-bar{padding:14px 18px}
+.tag-game{font-size:11px;color:var(--primary);background:rgba(249,115,22,.1);padding:2px 8px;border-radius:10px;display:inline-block;white-space:nowrap}
+.import-btn-wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:12px 24px;border-radius:8px;font-size:14px;z-index:300;pointer-events:none;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.empty-state{text-align:center;padding:60px 20px}
+.empty-icon{font-size:48px;display:block;margin-bottom:12px}
+.empty-text{font-size:14px;color:var(--text-muted)}
+.bottom-spacer{height:40px}
+.install-banner{background:var(--primary);color:#fff;padding:12px 18px;border-radius:12px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.install-banner.hidden{display:none}
+.install-btn{background:rgba(255,255,255,.25);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+</style>
 </head>
 <body>
-  <!-- Page 1: Overview -->
-  <div id="page-index" class="page active">
-    <div class="container">
-      <div class="install-banner hidden" id="installBanner" onclick="installApp()">
-        <span>📲 添加到主屏幕，使用更方便</span>
-        <button class="install-btn">安装</button>
-      </div>
-      <div class="slogan-card card">
-        <span class="slogan-text">小赌怡情莫贪局，少烟少牌护身心</span>
-      </div>
-      <div class="stats-grid-3" id="statsGridTop"></div>
-      <div class="stats-grid-2" id="statsGridBottom"></div>
-      <div class="period-row" id="periodRow"></div>
-      <div class="card">
-        <div class="collapse-header" onclick="toggleCollapse('monthly')">
-          <span class="collapse-title">📊 月度输赢汇总</span>
-          <span class="collapse-arrow" id="arrow-monthly">▼</span>
-        </div>
-        <div class="collapse-body" id="body-monthly"><table class="summary-table" id="monthlyTable"></table></div>
-      </div>
-      <div class="card">
-        <div class="collapse-header" onclick="toggleCollapse('yearly')">
-          <span class="collapse-title">📈 年度输赢汇总</span>
-          <span class="collapse-arrow" id="arrow-yearly">▼</span>
-        </div>
-        <div class="collapse-body" id="body-yearly"><table class="summary-table" id="yearlyTable"></table></div>
-      </div>
-      <div class="card">
-        <div class="collapse-header" onclick="toggleCollapse('settings')" style="display:flex;align-items:center;gap:10px;">
-          <img src="不许上头-20260731031116378.png" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;">
-          <span class="collapse-title">提醒设置</span>
-          <span class="collapse-arrow" id="arrow-settings" style="margin-left:auto;">▼</span>
-        </div>
-        <div class="collapse-body" id="body-settings">
-          <div class="settings-form" id="settingsForm"></div>
-        </div>
-      </div>
-    </div>
-  </div>
+<div id="page-index" class="page active">
+<div class="container">
+<div class="install-banner hidden" id="installBanner" onclick="installApp()"><span>📲 添加到主屏幕，使用更方便</span><button class="install-btn">安装</button></div>
+<div class="slogan-card card"><span class="slogan-text">小赌怡情莫贪局，少烟少牌护身心</span></div>
+<div class="stats-grid-3" id="statsGridTop"></div>
+<div class="stats-grid-2" id="statsGridBottom"></div>
+<div class="period-row" id="periodRow"></div>
+<div class="card" id="gameTypeCard" style="display:none;">
+<div class="collapse-header" onclick="toggleCollapse('gametype')"><span class="collapse-title">🃏 娱乐对象分析</span><span class="collapse-arrow" id="arrow-gametype">▼</span></div>
+<div class="collapse-body" id="body-gametype"><table class="summary-table" id="gameTypeTable"></table></div>
+</div>
+<div class="card"><div class="collapse-header" onclick="toggleCollapse('monthly')"><span class="collapse-title">📊 月度输赢汇总</span><span class="collapse-arrow" id="arrow-monthly">▼</span></div><div class="collapse-body" id="body-monthly"><table class="summary-table" id="monthlyTable"></table></div></div>
+<div class="card"><div class="collapse-header" onclick="toggleCollapse('yearly')"><span class="collapse-title">📈 年度输赢汇总</span><span class="collapse-arrow" id="arrow-yearly">▼</span></div><div class="collapse-body" id="body-yearly"><table class="summary-table" id="yearlyTable"></table></div></div>
+<div class="card"><div class="collapse-header" onclick="toggleCollapse('settings')" style="display:flex;align-items:center;gap:10px;"><img src="不许上头-20260731031116378.png" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;"><span class="collapse-title">提醒设置</span><span class="collapse-arrow" id="arrow-settings" style="margin-left:auto;">▼</span></div><div class="collapse-body" id="body-settings"><div class="settings-form" id="settingsForm"></div></div></div>
+</div></div>
 
-  <!-- Page 2: Record -->
-  <div id="page-record" class="page">
-    <div class="container">
-      <div class="card">
-        <span class="form-title">记一笔</span>
-        <div class="form-item">
-          <label class="form-label">日期</label>
-          <div class="input-wrap"><input type="date" class="date-input" id="inputDate"></div>
-        </div>
-        <div class="form-item">
-          <label class="form-label">金额</label>
-          <div class="input-wrap">
-            <span class="amount-hint" id="amountHint"></span>
-            <input type="number" step="any" id="inputAmount" placeholder="赢填正数，输填负数">
-          </div>
-        </div>
-        <div class="form-item">
-          <label class="form-label">抽烟根数</label>
-          <div class="input-wrap">
-            <input type="number" id="inputCigarettes" placeholder="选填，本场抽烟根数" min="0">
-          </div>
-        </div>
-        <button class="btn-primary" onclick="submitRecord()">保存记录</button>
-      </div>
-      <div class="recent-header">
-        <span class="recent-title">近期记录</span>
-        <span class="recent-link" onclick="switchTab(2)">查看全部 →</span>
-      </div>
-      <div class="card" id="recentList"></div>
-    </div>
-  </div>
+<div id="page-record" class="page">
+<div class="container">
+<div class="card">
+<span class="form-title">记一笔</span>
+<div class="form-item"><label class="form-label">日期</label><div class="input-wrap"><input type="date" class="date-input" id="inputDate"></div></div>
+<div class="form-item"><label class="form-label">金额</label><div class="input-wrap"><span class="amount-hint" id="amountHint"></span><input type="number" step="any" id="inputAmount" placeholder="赢填正数，输填负数"></div></div>
+<div class="form-item"><label class="form-label">娱乐对象</label><div class="input-wrap"><select id="inputGameType" onchange="onGameTypeChange()"><option value="搞死搞残局">搞死搞残局</option><option value="汉川摸鱼局">汉川摸鱼局</option><option value="同窗麻友局">同窗麻友局</option><option value="__custom__">其他</option></select></div><div id="customGameWrap" style="display:none;margin-top:8px;"><div class="input-wrap"><input type="text" id="inputGameTypeCustom" placeholder="请输入娱乐对象名称" maxlength="20"></div></div></div>
+<div class="form-item"><label class="form-label">抽烟根数</label><div class="input-wrap"><input type="number" id="inputCigarettes" placeholder="选填，本场抽烟根数" min="0"></div></div>
+<button class="btn-primary" onclick="submitRecord()">保存记录</button>
+</div>
+<div class="recent-header"><span class="recent-title">近期记录</span><span class="recent-link" onclick="switchTab(2)">查看全部 →</span></div>
+<div class="card" id="recentList"></div>
+</div></div>
 
-  <!-- Page 3: History (hidden, accessed from record page) -->
-  <div id="page-history" class="page">
-    <div class="container">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <button onclick="switchTab(1)" style="background:none;border:none;font-size:18px;cursor:pointer;padding:4px;color:var(--primary);">← 返回</button>
-          <span style="font-size:17px;font-weight:700;">历史记录</span>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button onclick="exportCSV()" style="font-size:12px;padding:6px 12px;background:var(--success);color:#fff;border:none;border-radius:6px;cursor:pointer;white-space:nowrap;">导出 Excel</button>
-          <button onclick="exportJSON()" style="font-size:12px;padding:6px 12px;background:var(--primary);color:#fff;border:none;border-radius:6px;cursor:pointer;white-space:nowrap;">备份数据</button>
-        </div>
-      </div>
-      <div class="card summary-bar" id="historyCount" style="display:none;"></div>
-      <div class="empty-state" id="historyEmpty" style="display:none;">
-        <span class="empty-icon">📝</span>
-        <span class="empty-text">还没有记录，去记一笔吧～</span>
-      </div>
-      <div id="historyList"></div>
-      <div class="bottom-spacer"></div>
-    </div>
-  </div>
+<div id="page-history" class="page">
+<div class="container">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+<div style="display:flex;align-items:center;gap:12px;"><button onclick="switchTab(1)" style="background:none;border:none;font-size:18px;cursor:pointer;padding:4px;color:var(--primary);">← 返回</button><span style="font-size:17px;font-weight:700;">历史记录</span></div>
+<div class="import-btn-wrap"><label style="font-size:12px;padding:6px 12px;background:var(--warning);color:#fff;border:none;border-radius:6px;cursor:pointer;white-space:nowrap;">导入 CSV<input type="file" accept=".csv,.xls,.xlsx" id="importFile" onchange="importCSV()" style="display:none;"></label><button onclick="exportCSV()" style="font-size:12px;padding:6px 12px;background:var(--success);color:#fff;border:none;border-radius:6px;cursor:pointer;white-space:nowrap;">导出</button><button onclick="exportJSON()" style="font-size:12px;padding:6px 12px;background:var(--primary);color:#fff;border:none;border-radius:6px;cursor:pointer;white-space:nowrap;">备份</button></div>
+</div>
+<div class="card summary-bar" id="historyCount" style="display:none;"></div>
+<div class="empty-state" id="historyEmpty" style="display:none;"><span class="empty-icon">📝</span><span class="empty-text">还没有记录，去记一笔吧～</span></div>
+<div id="historyList"></div>
+<div class="bottom-spacer"></div>
+</div></div>
 
-  <!-- Edit Modal -->
-  <div class="modal-mask" id="editModal" style="display:none;" onclick="closeModal(event)">
-    <div class="modal-content" onclick="event.stopPropagation()">
-      <div class="modal-title">修改记录</div>
-      <input type="hidden" id="editId">
-      <div class="form-item"><label class="form-label">日期</label><div class="input-wrap"><input type="date" class="date-input" id="editDate"></div></div>
-      <div class="form-item"><label class="form-label">金额</label><div class="input-wrap"><input type="number" step="any" id="editAmount" placeholder="赢填正数，输填负数"></div></div>
-      <div class="form-item"><label class="form-label">抽烟根数</label><div class="input-wrap"><input type="number" id="editCigarettes" placeholder="选填" min="0"></div></div>
-      <div class="modal-actions">
-        <button class="btn-cancel" onclick="closeEditModal()">取消</button>
-        <button class="btn-confirm" onclick="saveEdit()">保存</button>
-      </div>
-    </div>
-  </div>
+<div class="modal-mask" id="editModal" style="display:none;" onclick="closeModal(event)">
+<div class="modal-content" onclick="event.stopPropagation()">
+<div class="modal-title">修改记录</div>
+<input type="hidden" id="editId">
+<div class="form-item"><label class="form-label">日期</label><div class="input-wrap"><input type="date" class="date-input" id="editDate"></div></div>
+<div class="form-item"><label class="form-label">金额</label><div class="input-wrap"><input type="number" step="any" id="editAmount" placeholder="赢填正数，输填负数"></div></div>
+<div class="form-item"><label class="form-label">娱乐对象</label><div class="input-wrap"><select id="editGameType" onchange="onEditGameTypeChange()"><option value="搞死搞残局">搞死搞残局</option><option value="汉川摸鱼局">汉川摸鱼局</option><option value="同窗麻友局">同窗麻友局</option><option value="__custom__">其他</option></select></div><div id="editCustomGameWrap" style="display:none;margin-top:8px;"><div class="input-wrap"><input type="text" id="editGameTypeCustom" placeholder="请输入娱乐对象名称" maxlength="20"></div></div></div>
+<div class="form-item"><label class="form-label">抽烟根数</label><div class="input-wrap"><input type="number" id="editCigarettes" placeholder="选填" min="0"></div></div>
+<div class="modal-actions"><button class="btn-cancel" onclick="closeEditModal()">取消</button><button class="btn-confirm" onclick="saveEdit()">保存</button></div>
+</div></div>
 
-  <!-- Bottom Tab Bar -->
-  <div class="tab-bar">
-    <div class="tab-item active" onclick="switchTab(0)" id="tab0">
-      <span class="tab-icon">📊</span><span class="tab-text">总览</span>
-    </div>
-    <div class="tab-item" onclick="switchTab(1)" id="tab1">
-      <span class="tab-icon">✏️</span><span class="tab-text">记账</span>
-    </div>
-  </div>
+<div class="tab-bar">
+<div class="tab-item active" onclick="switchTab(0)" id="tab0"><span class="tab-icon">📊</span><span class="tab-text">总览</span></div>
+<div class="tab-item" onclick="switchTab(1)" id="tab1"><span class="tab-icon">✏️</span><span class="tab-text">记账</span></div>
+</div>
 
-  <div class="toast" id="toast" style="display:none;"></div>
+<div class="toast" id="toast" style="display:none;"></div>
 
-  <script>
-    // ── Storage (with UC Browser fallback) ──
-    const STORAGE_KEY = 'poker_records';
-    var _memoryFallback = null;
-    function _storageOk() {
-      try { localStorage.setItem('_test', '1'); localStorage.removeItem('_test'); return true; }
-      catch(e) { return false; }
-    }
-    function getRecords() {
-      try {
-        if (_storageOk()) return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-      } catch(e) {}
-      return _memoryFallback || [];
-    }
-    function saveRecords(records) {
-      try {
-        if (_storageOk()) { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); return; }
-      } catch(e) {}
-      _memoryFallback = records;
-    }
-    function addRecord(record) {
-      const records = getRecords();
-      record.id = Date.now().toString(36) + Math.random().toString(36).substr(2, 8);
-      record.createdAt = Date.now();
-      record.amount = Number(record.amount) || 0;
-      record.cigarettes = Number(record.cigarettes) || 0;
-      records.unshift(record);
-      saveRecords(records);
-      return record;
-    }
-    function updateRecord(id, updates) {
-      const records = getRecords();
-      const index = records.findIndex(r => r.id === id);
-      if (index !== -1) {
-        if (updates.amount !== undefined) updates.amount = Number(updates.amount) || 0;
-        if (updates.cigarettes !== undefined) updates.cigarettes = Number(updates.cigarettes) || 0;
-        records[index] = { ...records[index], ...updates };
-        saveRecords(records);
-        return true;
-      }
-      return false;
-    }
-    function deleteRecord(id) {
-      saveRecords(getRecords().filter(r => r.id !== id));
-    }
+<script>
+const STORAGE_KEY='poker_records';
+var _memoryFallback=null;
+function _storageOk(){try{localStorage.setItem('_test','1');localStorage.removeItem('_test');return true}catch(e){return false}}
+function getRecords(){try{if(_storageOk())return JSON.parse(localStorage.getItem(STORAGE_KEY))||[]}catch(e){}return _memoryFallback||[]}
+function saveRecords(records){try{if(_storageOk()){localStorage.setItem(STORAGE_KEY,JSON.stringify(records));return}}catch(e){}_memoryFallback=records}
+function addRecord(record){var rs=getRecords();record.id=Date.now().toString(36)+Math.random().toString(36).substr(2,8);record.createdAt=Date.now();record.amount=Number(record.amount)||0;record.cigarettes=Number(record.cigarettes)||0;record.gameType=record.gameType||'搞死搞残局';record.gameTypeCustom=record.gameType==='__custom__'?(record.gameTypeCustom||''):'';rs.unshift(record);saveRecords(rs);return record}
+function updateRecord(id,updates){var rs=getRecords();var i=rs.findIndex(function(r){return r.id===id});if(i!==-1){if(updates.amount!==undefined)updates.amount=Number(updates.amount)||0;if(updates.cigarettes!==undefined)updates.cigarettes=Number(updates.cigarettes)||0;rs[i]=Object.assign({},rs[i],updates);saveRecords(rs);return true}return false}
+function deleteRecord(id){saveRecords(getRecords().filter(function(r){return r.id!==id}))}
+function getGameTypeLabel(r){if(r.gameType==='__custom__')return r.gameTypeCustom||'其他';return r.gameType||'搞死搞残局'}
 
-    // ── Settings Storage ──
-    const SETTINGS_KEY = 'poker_settings';
-    const DEFAULT_SETTINGS = { cigThreshold: 30, sessionThreshold: 10 };
-    function getSettings() {
-      try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || DEFAULT_SETTINGS; }
-      catch(e) { return DEFAULT_SETTINGS; }
-    }
-    function saveSettings(s) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); }
+const SETTINGS_KEY='poker_settings';
+const DEFAULT_SETTINGS={cigThreshold:30,sessionThreshold:10};
+function getSettings(){try{return JSON.parse(localStorage.getItem(SETTINGS_KEY))||DEFAULT_SETTINGS}catch(e){return DEFAULT_SETTINGS}}
+function saveSettings(s){localStorage.setItem(SETTINGS_KEY,JSON.stringify(s))}
 
-    // ── Calculator ──
-    function dateStr(d) { const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return y+'-'+m+'-'+day; }
-    function filterByRange(records, start, end) { return records.filter(r => r.date >= dateStr(start) && r.date <= dateStr(end)); }
+function dateStr(d){var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day}
+function filterByRange(records,s,e){return records.filter(function(r){return r.date>=dateStr(s)&&r.date<=dateStr(e)})}
+function getWeekRange(){var d=new Date(),day=d.getDay(),mon=new Date(d);mon.setDate(d.getDate()-(day===0?6:day-1));mon.setHours(0,0,0,0);var sun=new Date(mon);sun.setDate(mon.getDate()+6);sun.setHours(23,59,59,999);return{start:mon,end:sun}}
+function getMonthRange(){var d=new Date();return{start:new Date(d.getFullYear(),d.getMonth(),1,0,0,0,0),end:new Date(d.getFullYear(),d.getMonth()+1,0,23,59,59,999)}}
+function getTodayRange(){var d=new Date();return{start:new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,0,0,0),end:new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59,59,999)}}
 
-    function getWeekRange() {
-      const d = new Date(), day = d.getDay(), monday = new Date(d);
-      monday.setDate(d.getDate() - (day === 0 ? 6 : day - 1)); monday.setHours(0,0,0,0);
-      const sunday = new Date(monday); sunday.setDate(monday.getDate()+6); sunday.setHours(23,59,59,999);
-      return {start:monday, end:sunday};
-    }
-    function getMonthRange() { const d=new Date(); return {start:new Date(d.getFullYear(),d.getMonth(),1,0,0,0,0),end:new Date(d.getFullYear(),d.getMonth()+1,0,23,59,59,999)}; }
-    function getTodayRange() { const d=new Date(); return {start:new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,0,0,0),end:new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59,59,999)}; }
+function calculateStats(){
+var records=getRecords();
+var totalProfit=records.reduce(function(s,r){return s+r.amount},0);
+var totalSessions=records.length;
+var wins=records.filter(function(r){return r.amount>0}).length;
+var winRate=totalSessions>0?parseFloat((wins/totalSessions*100).toFixed(1)):0;
+var wR=getWeekRange(),wkR=filterByRange(records,wR.start,wR.end);
+var weekProfit=wkR.reduce(function(s,r){return s+r.amount},0),weekSessions=wkR.length;
+var mR=getMonthRange(),moR=filterByRange(records,mR.start,mR.end);
+var monthProfit=moR.reduce(function(s,r){return s+r.amount},0),monthSessions=moR.length;
+var monthCigs=moR.reduce(function(s,r){return s+(r.cigarettes||0)},0);
+var streak=0;for(var i=0;i<records.length;i++){if(records[i].amount>0)streak++;else break}
+var tR=getTodayRange();
+var todayCigs=filterByRange(records,tR.start,tR.end).reduce(function(s,r){return s+(r.cigarettes||0)},0);
+var monthlySummary={},yearlySummary={},gameTypeStats={};
+for(var j=0;j<records.length;j++){var r=records[j];
+var m=r.date.substring(0,7);
+if(!monthlySummary[m])monthlySummary[m]={profit:0,sessions:0,wins:0};
+monthlySummary[m].profit+=r.amount;monthlySummary[m].sessions++;if(r.amount>0)monthlySummary[m].wins++;
+var y=r.date.substring(0,4);
+if(!yearlySummary[y])yearlySummary[y]={profit:0,sessions:0,wins:0};
+yearlySummary[y].profit+=r.amount;yearlySummary[y].sessions++;if(r.amount>0)yearlySummary[y].wins++;
+var gt=r.gameType||'搞死搞残局';if(gt==='__custom__')gt=r.gameTypeCustom||'其他';
+if(!gameTypeStats[gt])gameTypeStats[gt]={profit:0,sessions:0,wins:0};
+gameTypeStats[gt].profit+=r.amount;gameTypeStats[gt].sessions++;if(r.amount>0)gameTypeStats[gt].wins++
+}
+return{totalProfit:totalProfit,totalSessions:totalSessions,winRate:winRate,weekProfit:weekProfit,weekSessions:weekSessions,monthProfit:monthProfit,monthSessions:monthSessions,monthCigs:monthCigs,monthRecords:moR,streak:streak,todayCigs:todayCigs,monthlySummary:monthlySummary,yearlySummary:yearlySummary,gameTypeStats:gameTypeStats}
+}
 
-    function calculateStats() {
-      const records = getRecords();
-      const totalProfit = records.reduce((s,r)=>s+r.amount,0);
-      const totalSessions = records.length;
-      const wins = records.filter(r=>r.amount>0).length;
-      const winRate = totalSessions>0 ? parseFloat((wins/totalSessions*100).toFixed(1)) : 0;
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(function(){t.style.display='none'},1500)}
 
-      const weekRange = getWeekRange();
-      const weekRecords = filterByRange(records, weekRange.start, weekRange.end);
-      const weekProfit = weekRecords.reduce((s,r)=>s+r.amount, 0);
-      const weekSessions = weekRecords.length;
-      const weekCigs = weekRecords.reduce((s,r)=>s+(r.cigarettes||0), 0);
+function renderSettingsForm(){var s=getSettings();document.getElementById('settingsForm').innerHTML='<div class="setting-row"><div class="setting-info"><span class="setting-label">🚬 月抽烟提醒阈值</span><span class="setting-hint">超过此数量弹窗提醒</span></div><div class="setting-control"><input class="setting-input" id="cigThreshold" type="number" value="'+s.cigThreshold+'" min="0"></div></div><div class="setting-row"><div class="setting-info"><span class="setting-label">🃏 月对局提醒阈值</span><span class="setting-hint">超过此场次弹窗提醒</span></div><div class="setting-control"><input class="setting-input" id="sessionThreshold" type="number" value="'+s.sessionThreshold+'" min="0"></div></div><button class="btn-submit" onclick="saveThresholds()" style="width:100%;margin-top:12px;">保存设置</button><button class="btn-outline" onclick="resetAlerts()" style="margin-top:8px;">重新开启提醒</button>'}
+function saveThresholds(){var cig=parseInt(document.getElementById('cigThreshold').value)||30;var ses=parseInt(document.getElementById('sessionThreshold').value)||10;saveSettings({cigThreshold:cig,sessionThreshold:ses});alert('提醒设置已保存！\n月抽烟 ≥ '+cig+' 根时提醒\n月对局 ≥ '+ses+' 场时提醒')}
+function resetAlerts(){localStorage.removeItem('poker_alerts_closed');alert('提醒已重新开启，下次超标时会再次弹出。')}
 
-      const monthRange = getMonthRange();
-      const monthRecords = filterByRange(records, monthRange.start, monthRange.end);
-      const monthProfit = monthRecords.reduce((s,r)=>s+r.amount, 0);
-      const monthSessions = monthRecords.length;
-      const monthCigs = monthRecords.reduce((s,r)=>s+(r.cigarettes||0), 0);
+function toggleCollapse(type){var body=document.getElementById('body-'+type);var arrow=document.getElementById('arrow-'+type);var open=body.classList.contains('show');if(open){body.classList.remove('show');arrow.classList.remove('open')}else{body.classList.add('show');arrow.classList.add('open')}}
 
-      let streak = 0;
-      for (const r of records) { if (r.amount > 0) streak++; else break; }
+function downloadFile(filename,content,mime){var blob=new Blob([content],{type:mime});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url)}
+function exportCSV(){var records=getRecords();if(records.length===0){alert('没有数据可导出');return}
+var csv='\uFEFF日期,金额,输赢,娱乐对象,抽烟根数\n';
+records.forEach(function(r){csv+=r.date+','+r.amount+','+(r.amount>=0?'赢':'输')+','+getGameTypeLabel(r)+','+(r.cigarettes||0)+'\n'});
+downloadFile('止麻记账单_'+dateStr(new Date())+'.csv',csv,'text/csv;charset=utf-8')}
+function exportJSON(){var records=getRecords();if(records.length===0){alert('没有数据可导出');return}
+var data={exportDate:dateStr(new Date()),appName:'止麻记',total:records.length,records:records};
+downloadFile('止麻记备份_'+dateStr(new Date())+'.json',JSON.stringify(data,null,2),'application/json')}
 
-      const todayRange = getTodayRange();
-      const todayCigs = filterByRange(records, todayRange.start, todayRange.end).reduce((s,r)=>s+(r.cigarettes||0), 0);
+function importCSV(){
+var file=document.getElementById('importFile').files[0];
+if(!file){return}
+var reader=new FileReader();
+reader.onload=function(e){
+var text=e.target.result;
+var lines=text.split(/\r?\n/).filter(function(l){return l.trim()!==''});
+if(lines.length<2){alert('文件为空或格式不正确（至少需要标题行+1行数据）');document.getElementById('importFile').value='';return}
+var header=lines[0].toLowerCase();
+var hasDate=header.indexOf('日期')!==-1;
+var hasAmount=header.indexOf('金额')!==-1||header.indexOf('输赢')!==-1;
+if(!hasDate||!hasAmount){alert('CSV 文件缺少「日期」或「金额」列，请确保表头包含这些字段');document.getElementById('importFile').value='';return}
+var idxDate=-1,idxAmount=-1,idxCigs=-1,idxGameType=-1;
+var hcols=lines[0].split(',');
+for(var i=0;i<hcols.length;i++){var c=hcols[i].trim().replace(/"/g,'');if(c==='日期'||c==='date')idxDate=i;if(c==='金额'||c==='amount')idxAmount=i;if(c==='抽烟根数'||c==='抽烟'||c==='cigarettes')idxCigs=i;if(c==='娱乐对象'||c==='gametype')idxGameType=i}
+var imported=0,skipped=0;
+for(var j=1;j<lines.length;j++){
+var cols=parseCSVLine(lines[j]);
+var dateVal=cols[idxDate]&&cols[idxDate].trim();
+var amtVal=parseFloat(cols[idxAmount]);
+if(!dateVal||isNaN(amtVal)){skipped++;continue}
+var cigs=0,gameType='搞死搞残局',gameTypeCustom='';
+if(idxCigs>=0)cigs=parseInt(cols[idxCigs])||0;
+if(idxGameType>=0){var gtRaw=cols[idxGameType]?cols[idxGameType].trim():'';var known=['搞死搞残局','汉川摸鱼局','同窗麻友局'];if(known.indexOf(gtRaw)!==-1){gameType=gtRaw}else if(gtRaw){gameType='__custom__';gameTypeCustom=gtRaw}}
+addRecord({date:dateVal,amount:amtVal,cigarettes:cigs,gameType:gameType,gameTypeCustom:gameTypeCustom});
+imported++
+}
+alert('导入完成！\n成功导入 '+imported+' 条\n跳过 '+skipped+' 条（格式错误）');
+document.getElementById('importFile').value='';
+renderHistory()
+};
+reader.readAsText(file,'UTF-8')
+}
+function parseCSVLine(line){var result=[];var current='';var inQuotes=false;for(var i=0;i<line.length;i++){var ch=line[i];if(ch==='"'){inQuotes=!inQuotes}else if(ch===','&&!inQuotes){result.push(current);current=''}else{current+=ch}}result.push(current);return result}
 
-      const monthlySummary = {};
-      const yearlySummary = {};
-      for (const r of records) {
-        const m = r.date.substring(0,7);
-        if (!monthlySummary[m]) monthlySummary[m] = {profit:0, sessions:0, wins:0};
-        monthlySummary[m].profit += r.amount; monthlySummary[m].sessions++;
-        if (r.amount > 0) monthlySummary[m].wins++;
-        const y = r.date.substring(0,4);
-        if (!yearlySummary[y]) yearlySummary[y] = {profit:0, sessions:0, wins:0};
-        yearlySummary[y].profit += r.amount; yearlySummary[y].sessions++;
-        if (r.amount > 0) yearlySummary[y].wins++;
-      }
+function onGameTypeChange(){var sel=document.getElementById('inputGameType').value;document.getElementById('customGameWrap').style.display=sel==='__custom__'?'block':'none'}
+function onEditGameTypeChange(){var sel=document.getElementById('editGameType').value;document.getElementById('editCustomGameWrap').style.display=sel==='__custom__'?'block':'none'}
 
-      return {totalProfit, totalSessions, winRate, weekProfit, weekSessions, weekCigs, monthProfit, monthSessions, monthCigs, monthRecords, streak, todayCigs, monthlySummary, yearlySummary};
-    }
+var currentTab=0;
+function switchTab(idx){
+currentTab=idx;
+document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+document.querySelectorAll('.tab-item').forEach(function(t){t.classList.remove('active')});
+document.getElementById('page-'+(idx===0?'index':idx===1?'record':'history')).classList.add('active');
+document.getElementById('tab'+(idx>=2?1:idx)).classList.add('active');
+if(idx===0)renderOverview();else if(idx===1)renderRecord();else if(idx===2)renderHistory()
+}
 
-    // ── UI: Toast ──
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg; t.style.display = 'block';
-      setTimeout(() => { t.style.display = 'none'; }, 1500);
-    }
+function renderOverview(){
+var stats=calculateStats();
+document.getElementById('statsGridTop').innerHTML='<div class="stat-card card profit-bg"><span class="stat-label">累计盈亏</span><span class="stat-value '+(stats.totalProfit>=0?'profit-text':'loss-text')+'">'+(stats.totalProfit>=0?'+':'')+stats.totalProfit+'</span></div><div class="stat-card card"><span class="stat-label">总场次</span><span class="stat-value neutral-text">'+stats.totalSessions+' 场</span></div><div class="stat-card card"><span class="stat-label">胜率</span><span class="stat-value '+(stats.winRate>=50?'profit-text':'loss-text')+'">'+stats.winRate+'%</span></div>';
+document.getElementById('statsGridBottom').innerHTML='<div class="stat-card card"><span class="stat-label">当前连胜</span><span class="stat-value '+(stats.streak>0?'profit-text':'neutral-text')+'">'+stats.streak+' 场</span></div><div class="stat-card card" style="background:linear-gradient(135deg,rgba(245,158,11,.06),rgba(245,158,11,.02));border:1px solid rgba(245,158,11,.12);"><span class="stat-label">🚬 本月抽烟</span><span class="stat-value" style="color:'+(stats.monthCigs>0?'var(--warning)':'var(--text-muted)')+';">'+stats.monthCigs+' 根</span></div>';
+document.getElementById('periodRow').innerHTML='<div class="period-card card"><span class="period-title">📅 本周战绩</span><div class="period-stats"><div class="period-item"><span class="period-amount '+(stats.weekProfit>=0?'profit-text':'loss-text')+'">'+(stats.weekProfit>=0?'+':'')+stats.weekProfit+'</span><span class="period-sub">金额</span></div><div class="period-divider"></div><div class="period-item"><span class="period-amount neutral-text">'+stats.weekSessions+'</span><span class="period-sub">场次</span></div></div></div><div class="period-card card"><span class="period-title">📆 本月战绩</span><div class="period-stats"><div class="period-item"><span class="period-amount '+(stats.monthProfit>=0?'profit-text':'loss-text')+'">'+(stats.monthProfit>=0?'+':'')+stats.monthProfit+'</span><span class="period-sub">金额</span></div><div class="period-divider"></div><div class="period-item"><span class="period-amount neutral-text">'+stats.monthSessions+'</span><span class="period-sub">场次</span></div></div></div>';
+var gtKeys=Object.keys(stats.gameTypeStats);
+if(gtKeys.length>0){document.getElementById('gameTypeCard').style.display='block';
+document.getElementById('gameTypeTable').innerHTML='<tr><th>娱乐对象</th><th>盈亏</th><th>场次</th><th>胜率</th></tr>'+gtKeys.sort(function(a,b){return stats.gameTypeStats[b].sessions-stats.gameTypeStats[a].sessions}).map(function(g){var d=stats.gameTypeStats[g];var wr=d.sessions>0?((d.wins/d.sessions)*100).toFixed(1):0;return'<tr><td>'+g+'</td><td class="'+(d.profit>=0?'prof':'loss')+'">'+(d.profit>=0?'+':'')+d.profit+'</td><td>'+d.sessions+'</td><td>'+wr+'%</td></tr>'}).join('')}else{document.getElementById('gameTypeCard').style.display='none'}
+var monthlyList=Object.keys(stats.monthlySummary).sort(function(a,b){return b.localeCompare(a)});
+document.getElementById('monthlyTable').innerHTML=monthlyList.length===0?'<tr><td colspan="4" style="color:var(--text-muted);padding:16px;">暂无数据</td></tr>':'<tr><th>月份</th><th>盈亏</th><th>场次</th><th>胜率</th></tr>'+monthlyList.map(function(m){var d=stats.monthlySummary[m];var wr=d.sessions>0?((d.wins/d.sessions)*100).toFixed(1):0;return'<tr><td>'+m+'</td><td class="'+(d.profit>=0?'prof':'loss')+'">'+(d.profit>=0?'+':'')+d.profit+'</td><td>'+d.sessions+'</td><td>'+wr+'%</td></tr>'}).join('');
+var yearlyList=Object.keys(stats.yearlySummary).sort(function(a,b){return b.localeCompare(a)});
+document.getElementById('yearlyTable').innerHTML=yearlyList.length===0?'<tr><td colspan="4" style="color:var(--text-muted);padding:16px;">暂无数据</td></tr>':'<tr><th>年度</th><th>盈亏</th><th>场次</th><th>胜率</th></tr>'+yearlyList.map(function(y){var d=stats.yearlySummary[y];var wr=d.sessions>0?((d.wins/d.sessions)*100).toFixed(1):0;return'<tr><td>'+y+'</td><td class="'+(d.profit>=0?'prof':'loss')+'">'+(d.profit>=0?'+':'')+d.profit+'</td><td>'+d.sessions+'</td><td>'+wr+'%</td></tr>'}).join('');
+renderSettingsForm();
+if(!localStorage.getItem('poker_alerts_closed')){
+var hasAlert=false;
+if(stats.weekSessions>=4){hasAlert=true;setTimeout(function(){alert('本周对局已达 '+stats.weekSessions+' 场\n建议适当减少打牌频率，注意劳逸结合～')},500)}
+if(stats.todayCigs>8){hasAlert=true;setTimeout(function(){alert('今日吸烟累计 '+stats.todayCigs+' 根\n吸烟有害健康，请注意控制～')},800)}
+var settings=getSettings();
+if(stats.monthCigs>settings.cigThreshold){hasAlert=true;setTimeout(function(){alert('本月吸烟累计 '+stats.monthCigs+' 根（阈值 '+settings.cigThreshold+' 根）\n烟瘾一时爽，体检泪两行')},1100)}
+if(stats.monthSessions>settings.sessionThreshold){hasAlert=true;setTimeout(function(){alert('本月对局已达 '+stats.monthSessions+' 场（阈值 '+settings.sessionThreshold+' 场）\n小王同学~少摸两把，保住存款')},1400)}
+if(hasAlert)localStorage.setItem('poker_alerts_closed','1')
+}
+}
 
-    // ── UI: Settings ──
-    function renderSettingsForm() {
-      const s = getSettings();
-      document.getElementById('settingsForm').innerHTML =
-        '<div class="setting-row">' +
-          '<div class="setting-info"><span class="setting-label">🚬 月抽烟提醒阈值</span><span class="setting-hint">超过此数量弹窗提醒</span></div>' +
-          '<div class="setting-control"><input class="setting-input" id="cigThreshold" type="number" value="' + s.cigThreshold + '" min="0"></div>' +
-        '</div>' +
-        '<div class="setting-row">' +
-          '<div class="setting-info"><span class="setting-label">🃏 月对局提醒阈值</span><span class="setting-hint">超过此场次弹窗提醒</span></div>' +
-          '<div class="setting-control"><input class="setting-input" id="sessionThreshold" type="number" value="' + s.sessionThreshold + '" min="0"></div>' +
-        '</div>' +
-        '<button class="btn-submit" onclick="saveThresholds()" style="width:100%;margin-top:12px;">保存设置</button>' +
-        '<button class="btn-outline" onclick="resetAlerts()" style="margin-top:8px;">重新开启提醒</button>';
-    }
-    function saveThresholds() {
-      const cig = parseInt(document.getElementById('cigThreshold').value) || 30;
-      const ses = parseInt(document.getElementById('sessionThreshold').value) || 10;
-      saveSettings({ cigThreshold: cig, sessionThreshold: ses });
-      alert('提醒设置已保存！\n月抽烟 ≥ ' + cig + ' 根时提醒\n月对局 ≥ ' + ses + ' 场时提醒');
-    }
-    function resetAlerts() {
-      localStorage.removeItem('poker_alerts_closed');
-      alert('提醒已重新开启，下次超标时会再次弹出。');
-    }
+function renderRecord(){
+document.getElementById('inputDate').value=dateStr(new Date());
+var recent=getRecords().slice(0,5);
+var el=document.getElementById('recentList');
+if(recent.length===0)el.innerHTML='<div class="empty-state"><span class="empty-text" style="font-size:13px;">暂无记录</span></div>';
+else el.innerHTML=recent.map(function(r){return'<div class="recent-item"><span>'+r.date+'</span><span class="'+(r.amount>=0?'profit-text':'loss-text')+'">'+(r.amount>=0?'+':'')+r.amount+'</span><span class="tag-game">'+getGameTypeLabel(r)+'</span><span style="color:var(--text-muted);font-size:11px;">'+(r.cigarettes>0?'🚬'+r.cigarettes+'根':'')+'</span></div>'}).join('')
+}
 
-    // ── UI: Collapse ──
-    function toggleCollapse(type) {
-      const body = document.getElementById('body-' + type);
-      const arrow = document.getElementById('arrow-' + type);
-      const open = body.classList.contains('show');
-      if (open) { body.classList.remove('show'); arrow.classList.remove('open'); }
-      else { body.classList.add('show'); arrow.classList.add('open'); }
-    }
+function submitRecord(){
+var date=document.getElementById('inputDate').value;
+var amount=parseFloat(document.getElementById('inputAmount').value);
+var cigarettes=parseInt(document.getElementById('inputCigarettes').value)||0;
+var gameType=document.getElementById('inputGameType').value;
+var gameTypeCustom=document.getElementById('inputGameTypeCustom').value.trim();
+if(!date){showToast('请选择日期');return}
+if(isNaN(amount)){showToast('请输入金额');return}
+if(gameType==='__custom__'&&!gameTypeCustom){gameTypeCustom='其他'}
+addRecord({date:date,amount:amount,cigarettes:cigarettes,gameType:gameType,gameTypeCustom:gameTypeCustom});
+showToast('保存成功！');
+document.getElementById('inputAmount').value='';
+document.getElementById('inputCigarettes').value='';
+document.getElementById('amountHint').textContent='';
+document.getElementById('amountHint').className='amount-hint';
+document.getElementById('inputGameType').value='搞死搞残局';
+document.getElementById('inputGameTypeCustom').value='';
+document.getElementById('customGameWrap').style.display='none';
+renderRecord()
+}
 
-    // ── Export ──
-    function downloadFile(filename, content, mime) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = filename;
-      document.body.appendChild(a); a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-    function exportCSV() {
-      const records = getRecords();
-      if (records.length === 0) { alert('没有数据可导出'); return; }
-      var csv = '\uFEFF日期,金额,输赢,抽烟根数\n';
-      records.forEach(function(r) {
-        csv += r.date + ',' + r.amount + ',' + (r.amount >= 0 ? '赢' : '输') + ',' + (r.cigarettes || 0) + '\n';
-      });
-      downloadFile('止麻记账单_' + dateStr(new Date()) + '.csv', csv, 'text/csv;charset=utf-8');
-    }
-    function exportJSON() {
-      const records = getRecords();
-      if (records.length === 0) { alert('没有数据可导出'); return; }
-      const data = { exportDate: dateStr(new Date()), appName: '止麻记', total: records.length, records: records };
-      downloadFile('止麻记备份_' + dateStr(new Date()) + '.json', JSON.stringify(data, null, 2), 'application/json');
-    }
+document.addEventListener('DOMContentLoaded',function(){
+document.getElementById('inputDate').value=dateStr(new Date());
+var amt=document.getElementById('inputAmount');
+var hint=document.getElementById('amountHint');
+amt.addEventListener('input',function(){var v=parseFloat(this.value);if(!isNaN(v)){if(v>0){hint.textContent='赢';hint.className='amount-hint win'}else if(v<0){hint.textContent='输';hint.className='amount-hint lose'}else{hint.textContent='';hint.className='amount-hint'}}else{hint.textContent='';hint.className='amount-hint'}})
+});
 
-    // ── UI: Tab Switch ──
-    var currentTab = 0;
-    function switchTab(idx) {
-      currentTab = idx;
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
-      document.getElementById('page-' + (idx===0?'index':idx===1?'record':'history')).classList.add('active');
-      document.getElementById('tab' + (idx>=2?1:idx)).classList.add('active');
-      if (idx === 0) renderOverview();
-      else if (idx === 1) renderRecord();
-      else if (idx === 2) renderHistory();
-    }
+function renderHistory(){
+var records=getRecords();
+document.getElementById('historyCount').style.display=records.length>0?'block':'none';
+document.getElementById('historyEmpty').style.display=records.length===0?'block':'none';
+if(records.length>0){document.getElementById('historyCount').innerHTML='<span style="font-size:13px;color:var(--text-secondary);">共 '+records.length+' 条记录</span>'}
+document.getElementById('historyList').innerHTML=records.map(function(r){
+return'<div class="card record-item"><div class="record-main"><div class="record-left"><span class="record-date">'+r.date+'</span><div class="record-tags"><span class="tag-game">'+getGameTypeLabel(r)+'</span>'+(r.cigarettes>0?'<span class="record-cig">🚬 '+r.cigarettes+'根</span>':'')+'</div></div><span class="record-amount '+(r.amount>=0?'profit-text':'loss-text')+'">'+(r.amount>=0?'+':'')+r.amount+'</span></div><div class="record-actions"><button class="action-btn edit-btn" onclick="editRecord(\''+r.id+'\')">修改</button><button class="action-btn delete-btn" onclick="confirmDelete(\''+r.id+'\')">删除</button></div></div>'
+}).join('')
+}
 
-    // ── Render Overview ──
-    function renderOverview() {
-      const stats = calculateStats();
-      document.getElementById('statsGridTop').innerHTML = `
-        <div class="stat-card card profit-bg"><span class="stat-label">累计盈亏</span><span class="stat-value ${stats.totalProfit>=0?'profit-text':'loss-text'}">${stats.totalProfit>=0?'+':''}${stats.totalProfit}</span></div>
-        <div class="stat-card card"><span class="stat-label">总场次</span><span class="stat-value neutral-text">${stats.totalSessions} 场</span></div>
-        <div class="stat-card card"><span class="stat-label">胜率</span><span class="stat-value ${stats.winRate>=50?'profit-text':'loss-text'}">${stats.winRate}%</span></div>
-      `;
-      document.getElementById('statsGridBottom').innerHTML = `
-        <div class="stat-card card"><span class="stat-label">当前连胜</span><span class="stat-value ${stats.streak>0?'profit-text':'neutral-text'}">${stats.streak} 场</span></div>
-        <div class="stat-card card" style="background:linear-gradient(135deg,rgba(245,158,11,.06),rgba(245,158,11,.02));border:1px solid rgba(245,158,11,.12);"><span class="stat-label">🚬 本月抽烟</span><span class="stat-value" style="color:${stats.monthCigs>0?'var(--warning)':'var(--text-muted)'};">${stats.monthCigs} 根</span></div>
-      `;
-      document.getElementById('periodRow').innerHTML = `
-        <div class="period-card card"><span class="period-title">📅 本周战绩</span>
-          <div class="period-stats"><div class="period-item"><span class="period-amount ${stats.weekProfit>=0?'profit-text':'loss-text'}">${stats.weekProfit>=0?'+':''}${stats.weekProfit}</span><span class="period-sub">金额</span></div><div class="period-divider"></div><div class="period-item"><span class="period-amount neutral-text">${stats.weekSessions}</span><span class="period-sub">场次</span></div></div></div>
-        <div class="period-card card"><span class="period-title">📆 本月战绩</span>
-          <div class="period-stats"><div class="period-item"><span class="period-amount ${stats.monthProfit>=0?'profit-text':'loss-text'}">${stats.monthProfit>=0?'+':''}${stats.monthProfit}</span><span class="period-sub">金额</span></div><div class="period-divider"></div><div class="period-item"><span class="period-amount neutral-text">${stats.monthSessions}</span><span class="period-sub">场次</span></div></div></div>
-      `;
-      const monthlyList = Object.keys(stats.monthlySummary).sort((a,b)=>b.localeCompare(a));
-      document.getElementById('monthlyTable').innerHTML = monthlyList.length === 0 ? '<tr><td colspan="4" style="color:var(--text-muted);padding:16px;">暂无数据</td></tr>' :
-        '<tr><th>月份</th><th>盈亏</th><th>场次</th><th>胜率</th></tr>' +
-        monthlyList.map(m => { const d=stats.monthlySummary[m]; const wr=d.sessions>0?((d.wins/d.sessions)*100).toFixed(1):0; return `<tr><td>${m}</td><td class="${d.profit>=0?'prof':'loss'}">${d.profit>=0?'+':''}${d.profit}</td><td>${d.sessions}</td><td>${wr}%</td></tr>`; }).join('');
-      const yearlyList = Object.keys(stats.yearlySummary).sort((a,b)=>b.localeCompare(a));
-      document.getElementById('yearlyTable').innerHTML = yearlyList.length === 0 ? '<tr><td colspan="4" style="color:var(--text-muted);padding:16px;">暂无数据</td></tr>' :
-        '<tr><th>年度</th><th>盈亏</th><th>场次</th><th>胜率</th></tr>' +
-        yearlyList.map(y => { const d=stats.yearlySummary[y]; const wr=d.sessions>0?((d.wins/d.sessions)*100).toFixed(1):0; return `<tr><td>${y}</td><td class="${d.profit>=0?'prof':'loss'}">${d.profit>=0?'+':''}${d.profit}</td><td>${d.sessions}</td><td>${wr}%</td></tr>`; }).join('');
+function editRecord(id){
+var r=getRecords().find(function(x){return x.id===id});
+if(!r)return;
+document.getElementById('editId').value=r.id;
+document.getElementById('editDate').value=r.date;
+document.getElementById('editAmount').value=r.amount;
+document.getElementById('editCigarettes').value=r.cigarettes||0;
+var gt=r.gameType||'搞死搞残局';
+document.getElementById('editGameType').value=gt;
+if(gt==='__custom__'){document.getElementById('editGameTypeCustom').value=r.gameTypeCustom||'';document.getElementById('editCustomGameWrap').style.display='block'}else{document.getElementById('editGameTypeCustom').value='';document.getElementById('editCustomGameWrap').style.display='none'}
+document.getElementById('editModal').style.display='flex'
+}
+function saveEdit(){
+var id=document.getElementById('editId').value;
+var date=document.getElementById('editDate').value;
+var amount=parseFloat(document.getElementById('editAmount').value);
+var cigarettes=parseInt(document.getElementById('editCigarettes').value)||0;
+var gameType=document.getElementById('editGameType').value;
+var gameTypeCustom=document.getElementById('editGameTypeCustom').value.trim();
+if(!date){showToast('请选择日期');return}
+if(isNaN(amount)){showToast('请输入金额');return}
+if(gameType==='__custom__'&&!gameTypeCustom){gameTypeCustom='其他'}
+updateRecord(id,{date:date,amount:amount,cigarettes:cigarettes,gameType:gameType,gameTypeCustom:gameTypeCustom});
+document.getElementById('editModal').style.display='none';showToast('修改成功！');renderHistory()
+}
+function closeEditModal(){document.getElementById('editModal').style.display='none'}
+function closeModal(e){if(e.target===document.getElementById('editModal'))document.getElementById('editModal').style.display='none'}
+function confirmDelete(id){if(confirm('确定要删除这条记录吗？删除后不可恢复。')){deleteRecord(id);showToast('已删除');renderHistory()}}
 
-      // Settings form
-      renderSettingsForm();
+var deferredPrompt;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;document.getElementById('installBanner').classList.remove('hidden')});
+function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(result){if(result.outcome==='accepted')document.getElementById('installBanner').classList.add('hidden');deferredPrompt=null})}else{alert('iOS 用户请点击浏览器底部的「分享」按钮，然后选择「添加到主屏幕」')}}
+window.addEventListener('appinstalled',function(){document.getElementById('installBanner').classList.add('hidden')});
 
-      // Warnings (once dismissed, never again)
-      if (!localStorage.getItem('poker_alerts_closed')) {
-        var hasAlert = false;
-        if (stats.weekSessions >= 4) {
-          hasAlert = true;
-          setTimeout(() => alert('本周对局已达 ' + stats.weekSessions + ' 场\n建议适当减少打牌频率，注意劳逸结合～'), 500);
-        }
-        if (stats.todayCigs > 8) {
-          hasAlert = true;
-          setTimeout(() => alert('今日吸烟累计 ' + stats.todayCigs + ' 根\n吸烟有害健康，请注意控制～'), 800);
-        }
-        const settings = getSettings();
-        const monthCigs = stats.monthRecords.reduce((s,r) => s + (r.cigarettes||0), 0);
-        const monthSessions = stats.monthSessions;
-        if (monthCigs > settings.cigThreshold) {
-          hasAlert = true;
-          setTimeout(() => alert('本月吸烟累计 ' + monthCigs + ' 根（阈值 ' + settings.cigThreshold + ' 根）\n烟瘾一时爽，体检泪两行'), 1100);
-        }
-        if (monthSessions > settings.sessionThreshold) {
-          hasAlert = true;
-          setTimeout(() => alert('本月对局已达 ' + monthSessions + ' 场（阈值 ' + settings.sessionThreshold + ' 场）\n小王同学~少摸两把，保住存款'), 1400);
-        }
-        if (hasAlert) localStorage.setItem('poker_alerts_closed', '1');
-      }
-    }
-
-    // ── Render Record Page ──
-    function renderRecord() {
-      document.getElementById('inputDate').value = dateStr(new Date());
-      const recent = getRecords().slice(0, 5);
-      const el = document.getElementById('recentList');
-      if (recent.length === 0) el.innerHTML = '<div class="empty-state"><span class="empty-text" style="font-size:13px;">暂无记录</span></div>';
-      else el.innerHTML = recent.map(r => `<div class="recent-item"><span>${r.date}</span><span class="${r.amount>=0?'profit-text':'loss-text'}">${r.amount>=0?'+':''}${r.amount}</span><span style="color:var(--text-muted);font-size:11px;">${r.cigarettes>0?'🚬'+r.cigarettes+'根':''}</span></div>`).join('');
-    }
-
-    // ── Submit Record ──
-    function submitRecord() {
-      const date = document.getElementById('inputDate').value;
-      const amount = parseFloat(document.getElementById('inputAmount').value);
-      const cigarettes = parseInt(document.getElementById('inputCigarettes').value) || 0;
-      if (!date) { showToast('请选择日期'); return; }
-      if (isNaN(amount)) { showToast('请输入金额'); return; }
-      addRecord({ date, amount, cigarettes });
-      showToast('保存成功！');
-      document.getElementById('inputAmount').value = '';
-      document.getElementById('inputCigarettes').value = '';
-      document.getElementById('amountHint').textContent = '';
-      document.getElementById('amountHint').className = 'amount-hint';
-      renderRecord();
-    }
-
-    // ── Amount Input Helper ──
-    document.addEventListener('DOMContentLoaded', function() {
-      document.getElementById('inputDate').value = dateStr(new Date());
-      const amountInput = document.getElementById('inputAmount');
-      const amountHint = document.getElementById('amountHint');
-      amountInput.addEventListener('input', function() {
-        const v = parseFloat(this.value);
-        if (!isNaN(v)) {
-          if (v > 0) { amountHint.textContent = '赢'; amountHint.className = 'amount-hint win'; }
-          else if (v < 0) { amountHint.textContent = '输'; amountHint.className = 'amount-hint lose'; }
-          else { amountHint.textContent = ''; amountHint.className = 'amount-hint'; }
-        } else { amountHint.textContent = ''; amountHint.className = 'amount-hint'; }
-      });
-    });
-
-    // ── Render History ──
-    function renderHistory() {
-      const records = getRecords();
-      document.getElementById('historyCount').style.display = records.length > 0 ? 'block' : 'none';
-      document.getElementById('historyEmpty').style.display = records.length === 0 ? 'block' : 'none';
-      if (records.length > 0) {
-        document.getElementById('historyCount').innerHTML = '<span style="font-size:13px;color:var(--text-secondary);">共 ' + records.length + ' 条记录</span>';
-      }
-      document.getElementById('historyList').innerHTML = records.map(r =>
-        `<div class="card record-item">
-          <div class="record-main">
-            <div class="record-left"><span class="record-date">${r.date}</span>${r.cigarettes>0?'<span class="record-cig">🚬 '+r.cigarettes+'根</span>':''}</div>
-            <span class="record-amount ${r.amount>=0?'profit-text':'loss-text'}">${r.amount>=0?'+':''}${r.amount}</span>
-          </div>
-          <div class="record-actions">
-            <button class="action-btn edit-btn" onclick="editRecord('${r.id}')">修改</button>
-            <button class="action-btn delete-btn" onclick="confirmDelete('${r.id}')">删除</button>
-          </div>
-        </div>`
-      ).join('');
-    }
-
-    // ── Edit Record ──
-    function editRecord(id) {
-      const r = getRecords().find(x => x.id === id);
-      if (!r) return;
-      document.getElementById('editId').value = r.id;
-      document.getElementById('editDate').value = r.date;
-      document.getElementById('editAmount').value = r.amount;
-      document.getElementById('editCigarettes').value = r.cigarettes || 0;
-      document.getElementById('editModal').style.display = 'flex';
-    }
-
-    function saveEdit() {
-      const id = document.getElementById('editId').value;
-      const date = document.getElementById('editDate').value;
-      const amount = parseFloat(document.getElementById('editAmount').value);
-      const cigarettes = parseInt(document.getElementById('editCigarettes').value) || 0;
-      if (!date) { showToast('请选择日期'); return; }
-      if (isNaN(amount)) { showToast('请输入金额'); return; }
-      updateRecord(id, { date, amount, cigarettes });
-      document.getElementById('editModal').style.display = 'none';
-      showToast('修改成功！');
-      renderHistory();
-    }
-
-    function closeEditModal() { document.getElementById('editModal').style.display = 'none'; }
-    function closeModal(e) { if (e.target === document.getElementById('editModal')) document.getElementById('editModal').style.display = 'none'; }
-
-    // ── Delete Record ──
-    function confirmDelete(id) {
-      if (confirm('确定要删除这条记录吗？删除后不可恢复。')) {
-        deleteRecord(id);
-        showToast('已删除');
-        renderHistory();
-      }
-    }
-
-    // ── PWA Install ──
-    let deferredPrompt;
-    window.addEventListener('beforeinstallprompt', function(e) {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById('installBanner').classList.remove('hidden');
-    });
-
-    function installApp() {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function(result) {
-          if (result.outcome === 'accepted') document.getElementById('installBanner').classList.add('hidden');
-          deferredPrompt = null;
-        });
-      } else {
-        // Fallback for iOS
-        alert('iOS 用户请点击浏览器底部的「分享」按钮，然后选择「添加到主屏幕」');
-      }
-    }
-
-    window.addEventListener('appinstalled', function() {
-      document.getElementById('installBanner').classList.add('hidden');
-    });
-
-    // ── Init ──
-    try {
-      if (!localStorage.getItem(STORAGE_KEY)) localStorage.setItem(STORAGE_KEY, '[]');
-    } catch(e) { _memoryFallback = []; }
-    renderOverview();
-    renderRecord();
-
-    // ── Service Worker (Chrome/Edge only) ──
-    if ('serviceWorker' in navigator && navigator.serviceWorker) {
-      try { navigator.serviceWorker.register('sw.js'); } catch(e) {}
-    }
-  </script>
-  <img src="不许上头-20260731031116378.png" class="bg-mascot">
+try{if(!localStorage.getItem(STORAGE_KEY))localStorage.setItem(STORAGE_KEY,'[]')}catch(e){_memoryFallback=[]}
+renderOverview();renderRecord();
+if('serviceWorker' in navigator&&navigator.serviceWorker){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
+</script>
+<img src="不许上头-20260731031116378.png" class="bg-mascot">
 </body>
 </html>
