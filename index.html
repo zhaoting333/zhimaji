@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#f0f2f5">
   <title>止麻记</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="止麻记-20260731030429217.png">
-  <link rel="apple-touch-icon" href="止麻记-20260731030429217.png">
+  <link rel="icon" type="image/png" href="止麻记-icon-20260731033809674.png">
+  <link rel="apple-touch-icon" href="止麻记-icon-20260731033809674.png">
   <style>
     * { margin:0; padding:0; box-sizing:border-box; }
     :root {
@@ -33,7 +33,7 @@
       background: rgba(255,255,255,.72);
       backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%);
       border-radius: var(--radius); box-shadow: 0 4px 24px rgba(0,0,0,.05), 0 1px 3px rgba(0,0,0,.04);
-      padding: 18px; margin-bottom: 16px;
+      padding: 18px; margin-bottom: 16px; overflow: hidden;
       border: 1px solid rgba(255,255,255,.7);
     }
     /* Slogan */
@@ -90,7 +90,7 @@
     .setting-input { width:64px; padding:8px 10px; border:1px solid #E5E7EB; border-radius:8px; font-size:15px; text-align:center; color:var(--text-primary); background:#F9FAFB; }
     /* Form */
     .form-title { font-size:18px; font-weight:700; text-align:center; margin-bottom:22px; display:block; }
-    .form-item { margin-bottom:20px; }
+    .form-item { margin-bottom:20px; width:100%; min-width:0; }
     .form-label { font-size:13px; color:var(--text-secondary); display:block; margin-bottom:8px; }
     .input-wrap { display:flex; align-items:center; background:#F9FAFB; border-radius:12px; border:1px solid #E5E7EB; padding:0 14px; }
     .input-wrap input { flex:1; padding:12px 0; font-size:14px; color:var(--text-primary); border:none; background:none; outline:none; }
@@ -98,7 +98,7 @@
     .amount-hint { font-size:13px; font-weight:600; width:28px; flex-shrink:0; }
     .amount-hint.win { color: var(--success); }
     .amount-hint.lose { color: var(--danger); }
-    .date-input { padding:12px 14px; background:#F9FAFB; border-radius:12px; border:1px solid #E5E7EB; font-size:14px; color:var(--text-primary); width:100%; max-width:100%; box-sizing:border-box; display:block; outline:none; -webkit-appearance:none; }
+    .date-input { padding:12px 0; font-size:14px; color:var(--text-primary); width:100%; min-width:0; border:none; background:none; outline:none; -webkit-appearance:none; }
     .btn-primary { width:100%; padding:16px; background:var(--primary); color:#fff; border:none; border-radius:12px; font-size:16px; font-weight:600; cursor:pointer; transition:.2s; }
     .btn-primary:active { opacity:.85; transform:scale(.98); }
     .btn-outline { width:100%; padding:14px; background:none; border:1.5px solid var(--primary); color:var(--primary); border-radius:12px; font-size:14px; font-weight:500; cursor:pointer; margin-top:10px; }
@@ -209,7 +209,7 @@
         <span class="form-title">记一笔</span>
         <div class="form-item">
           <label class="form-label">日期</label>
-          <input type="date" class="date-input" id="inputDate">
+          <div class="input-wrap"><input type="date" class="date-input" id="inputDate"></div>
         </div>
         <div class="form-item">
           <label class="form-label">金额</label>
@@ -262,7 +262,7 @@
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-title">修改记录</div>
       <input type="hidden" id="editId">
-      <div class="form-item"><label class="form-label">日期</label><input type="date" class="date-input" id="editDate"></div>
+      <div class="form-item"><label class="form-label">日期</label><div class="input-wrap"><input type="date" class="date-input" id="editDate"></div></div>
       <div class="form-item"><label class="form-label">金额</label><div class="input-wrap"><input type="number" step="any" id="editAmount" placeholder="赢填正数，输填负数"></div></div>
       <div class="form-item"><label class="form-label">抽烟根数</label><div class="input-wrap"><input type="number" id="editCigarettes" placeholder="选填" min="0"></div></div>
       <div class="modal-actions">
@@ -458,6 +458,7 @@
 
     // ── UI: Tab Switch ──
     var currentTab = 0;
+    var _alertsShown = false;
     function switchTab(idx) {
       currentTab = idx;
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -499,22 +500,24 @@
       // Settings form
       renderSettingsForm();
 
-      // Warnings
-      if (stats.weekSessions >= 4) {
-        setTimeout(() => alert('本周对局已达 ' + stats.weekSessions + ' 场\n建议适当减少打牌频率，注意劳逸结合～'), 500);
-      }
-      if (stats.todayCigs > 8) {
-        setTimeout(() => alert('今日吸烟累计 ' + stats.todayCigs + ' 根\n吸烟有害健康，请注意控制～'), 800);
-      }
-      // Custom threshold reminders
-      const settings = getSettings();
-      const monthCigs = stats.monthRecords.reduce((s,r) => s + (r.cigarettes||0), 0);
-      const monthSessions = stats.monthSessions;
-      if (monthCigs > settings.cigThreshold) {
-        setTimeout(() => alert('本月吸烟累计 ' + monthCigs + ' 根（阈值 ' + settings.cigThreshold + ' 根）\n烟瘾一时爽，体检泪两行'), 1100);
-      }
-      if (monthSessions > settings.sessionThreshold) {
-        setTimeout(() => alert('本月对局已达 ' + monthSessions + ' 场（阈值 ' + settings.sessionThreshold + ' 场）\n小王同学~少摸两把，保住存款'), 1400);
+      // Warnings (only once per overview visit)
+      if (!_alertsShown) {
+        _alertsShown = true;
+        if (stats.weekSessions >= 4) {
+          setTimeout(() => alert('本周对局已达 ' + stats.weekSessions + ' 场\n建议适当减少打牌频率，注意劳逸结合～'), 500);
+        }
+        if (stats.todayCigs > 8) {
+          setTimeout(() => alert('今日吸烟累计 ' + stats.todayCigs + ' 根\n吸烟有害健康，请注意控制～'), 800);
+        }
+        const settings = getSettings();
+        const monthCigs = stats.monthRecords.reduce((s,r) => s + (r.cigarettes||0), 0);
+        const monthSessions = stats.monthSessions;
+        if (monthCigs > settings.cigThreshold) {
+          setTimeout(() => alert('本月吸烟累计 ' + monthCigs + ' 根（阈值 ' + settings.cigThreshold + ' 根）\n烟瘾一时爽，体检泪两行'), 1100);
+        }
+        if (monthSessions > settings.sessionThreshold) {
+          setTimeout(() => alert('本月对局已达 ' + monthSessions + ' 场（阈值 ' + settings.sessionThreshold + ' 场）\n小王同学~少摸两把，保住存款'), 1400);
+        }
       }
     }
 
