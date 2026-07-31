@@ -1,0 +1,16 @@
+{
+  "name": "止麻记",
+  "short_name": "止麻记",
+  "description": "打牌记账工具 - 小赌怡情莫贪局，少烟少牌护身心",
+  "start_url": "index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0f2f5",
+  "theme_color": "#4A6CF7",
+  "icons": [{
+    "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%234A6CF7'/><text x='50' y='68' text-anchor='middle' fill='white' font-size='50' font-weight='bold'>牌</text></svg>",
+    "sizes": "any",
+    "type": "image/svg+xml",
+    "purpose": "any maskable"
+  }]
+}
