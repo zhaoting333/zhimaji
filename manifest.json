@@ -6,11 +6,11 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f0f2f5",
-  "theme_color": "#4A6CF7",
+  "theme_color": "#F97316",
   "icons": [{
-    "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%234A6CF7'/><text x='50' y='68' text-anchor='middle' fill='white' font-size='50' font-weight='bold'>牌</text></svg>",
-    "sizes": "any",
-    "type": "image/svg+xml",
+    "src": "止麻记-20260731030429217.png",
+    "sizes": "512x512",
+    "type": "image/png",
     "purpose": "any maskable"
   }]
 }

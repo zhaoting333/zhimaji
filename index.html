@@ -9,13 +9,13 @@
   <meta name="theme-color" content="#f0f2f5">
   <title>止麻记</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%234A6CF7'/><text x='50' y='68' text-anchor='middle' fill='white' font-size='50' font-weight='bold'>牌</text></svg>">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%234A6CF7'/><text x='50' y='68' text-anchor='middle' fill='white' font-size='50' font-weight='bold'>牌</text></svg>">
+  <link rel="icon" type="image/png" href="止麻记-20260731030429217.png">
+  <link rel="apple-touch-icon" href="止麻记-20260731030429217.png">
   <style>
     * { margin:0; padding:0; box-sizing:border-box; }
     :root {
-      --primary: #4A6CF7; --success: #10B981; --danger: #EF4444;
-      --warning: #F59E0B; --bg: #f0f2f5;
+      --primary: #F97316; --primary-light: #FED7AA; --success: #10B981; --danger: #EF4444;
+      --warning: #F59E0B; --bg: #fff5f0;
       --card-bg: rgba(255,255,255,.85);
       --text-primary: #1F2937; --text-secondary: #6B7280; --text-muted: #9CA3AF;
       --shadow: 0 2px 16px rgba(0,0,0,.06);
@@ -23,24 +23,24 @@
     }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-      background: var(--bg); color: var(--text-primary); font-size: 14px;
+      background: linear-gradient(180deg, #fff5f0 0%, #fff1e6 40%, #ffedd5 100%); color: var(--text-primary); font-size: 14px;
       line-height:1.6; -webkit-tap-highlight-color: transparent;
       overscroll-behavior: none;
     }
     .container { padding: 16px 16px 120px; min-height: 100vh; }
     /* Cards */
     .card {
-      background: var(--card-bg);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border-radius: var(--radius); box-shadow: var(--shadow);
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%);
+      border-radius: var(--radius); box-shadow: 0 4px 24px rgba(0,0,0,.05), 0 1px 3px rgba(0,0,0,.04);
       padding: 18px; margin-bottom: 16px;
-      border: 1px solid rgba(255,255,255,.6);
+      border: 1px solid rgba(255,255,255,.7);
     }
     /* Slogan */
     .slogan-card {
       text-align: center; padding: 22px 18px;
-      background: linear-gradient(135deg, rgba(74,108,247,.08), rgba(16,185,129,.06));
-      border: 1px solid rgba(74,108,247,.12); margin-bottom: 18px;
+      background: linear-gradient(135deg, rgba(249,115,22,.08), rgba(254,215,170,.06));
+      border: 1px solid rgba(249,115,22,.12); margin-bottom: 18px;
     }
     .slogan-text { font-size: 16px; color: var(--primary); font-weight: 500; letter-spacing: 1px; }
     /* Stats Grid */
@@ -48,8 +48,8 @@
     .stats-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
     .stat-card { text-align: center; padding: 20px 12px; }
     .stat-card.profit-bg {
-      background: linear-gradient(135deg, rgba(16,185,129,.06), rgba(16,185,129,.02));
-      border: 1px solid rgba(16,185,129,.12);
+      background: linear-gradient(135deg, rgba(249,115,22,.07), rgba(254,215,170,.04));
+      border: 1px solid rgba(249,115,22,.14);
     }
     .stat-label { font-size:13px; color: var(--text-muted); display:block; margin-bottom:6px; }
     .stat-value { font-size:24px; font-weight:700; display:block; }
@@ -105,10 +105,10 @@
     /* Tab Bar */
     .tab-bar {
       position:fixed; bottom:0; left:0; right:0; height:60px;
-      background: rgba(255,255,255,.88);
-      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      background: rgba(255,255,255,.8);
+      backdrop-filter: blur(30px) saturate(150%); -webkit-backdrop-filter: blur(30px) saturate(150%);
       display:flex; align-items:center; justify-content:space-around;
-      border-top:1px solid rgba(0,0,0,.06);
+      border-top:1px solid rgba(249,115,22,.08);
       padding-bottom: var(--safe-bottom); z-index:100;
     }
     .tab-item { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px 0; flex:1; cursor:pointer; }
@@ -118,6 +118,10 @@
     /* Page visibility */
     .page { display:none; }
     .page.active { display:block; }
+    .bg-mascot {
+      position: fixed; bottom: 90px; right: 8px; width: 100px; height: 100px;
+      object-fit: contain; opacity: .25; pointer-events: none; z-index: 0;
+    }
     /* Modal */
     .modal-mask { position:fixed; top:0;left:0;right:0;bottom:0; background:rgba(0,0,0,.45); z-index:200; display:flex; align-items:flex-end; justify-content:center; }
     .modal-content { width:100%; background:#fff; border-radius:20px 20px 0 0; padding:24px 20px; padding-bottom:calc(24px + var(--safe-bottom)); animation: slideUp .3s ease; }
@@ -137,7 +141,7 @@
     .record-amount { font-size:18px; font-weight:700; }
     .record-actions { display:flex; justify-content:flex-end; gap:20px; padding-top:12px; }
     .action-btn { font-size:12px; padding:4px 12px; border-radius:8px; cursor:pointer; border:none; background:none; }
-    .edit-btn { color:var(--primary); background:rgba(74,108,247,.08); }
+    .edit-btn { color:var(--primary); background:rgba(249,115,22,.08); }
     .delete-btn { color:var(--danger); background:rgba(239,68,68,.08); }
     /* Recent section */
     .recent-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding:0 4px; }
@@ -186,9 +190,10 @@
         <div class="collapse-body" id="body-yearly"><table class="summary-table" id="yearlyTable"></table></div>
       </div>
       <div class="card">
-        <div class="collapse-header" onclick="toggleCollapse('settings')">
-          <span class="collapse-title">⚙️ 提醒设置</span>
-          <span class="collapse-arrow" id="arrow-settings">▼</span>
+        <div class="collapse-header" onclick="toggleCollapse('settings')" style="display:flex;align-items:center;gap:10px;">
+          <img src="不许上头-20260731031116378.png" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+          <span class="collapse-title">提醒设置</span>
+          <span class="collapse-arrow" id="arrow-settings" style="margin-left:auto;">▼</span>
         </div>
         <div class="collapse-body" id="body-settings">
           <div class="settings-form" id="settingsForm"></div>
@@ -232,9 +237,15 @@
   <!-- Page 3: History (hidden, accessed from record page) -->
   <div id="page-history" class="page">
     <div class="container">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-        <button onclick="switchTab(1)" style="background:none;border:none;font-size:18px;cursor:pointer;padding:4px;color:var(--primary);">← 返回</button>
-        <span style="font-size:17px;font-weight:700;">历史记录</span>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button onclick="switchTab(1)" style="background:none;border:none;font-size:18px;cursor:pointer;padding:4px;color:var(--primary);">← 返回</button>
+          <span style="font-size:17px;font-weight:700;">历史记录</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="exportCSV()" style="font-size:12px;padding:6px 12px;background:var(--success);color:#fff;border:none;border-radius:6px;cursor:pointer;white-space:nowrap;">导出 Excel</button>
+          <button onclick="exportJSON()" style="font-size:12px;padding:6px 12px;background:var(--primary);color:#fff;border:none;border-radius:6px;cursor:pointer;white-space:nowrap;">备份数据</button>
+        </div>
       </div>
       <div class="card summary-bar" id="historyCount" style="display:none;"></div>
       <div class="empty-state" id="historyEmpty" style="display:none;">
@@ -417,6 +428,32 @@
       const open = body.classList.contains('show');
       if (open) { body.classList.remove('show'); arrow.classList.remove('open'); }
       else { body.classList.add('show'); arrow.classList.add('open'); }
+    }
+
+    // ── Export ──
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    function exportCSV() {
+      const records = getRecords();
+      if (records.length === 0) { alert('没有数据可导出'); return; }
+      var csv = '\uFEFF日期,金额,输赢,抽烟根数\n';
+      records.forEach(function(r) {
+        csv += r.date + ',' + r.amount + ',' + (r.amount >= 0 ? '赢' : '输') + ',' + (r.cigarettes || 0) + '\n';
+      });
+      downloadFile('止麻记账单_' + dateStr(new Date()) + '.csv', csv, 'text/csv;charset=utf-8');
+    }
+    function exportJSON() {
+      const records = getRecords();
+      if (records.length === 0) { alert('没有数据可导出'); return; }
+      const data = { exportDate: dateStr(new Date()), appName: '止麻记', total: records.length, records: records };
+      downloadFile('止麻记备份_' + dateStr(new Date()) + '.json', JSON.stringify(data, null, 2), 'application/json');
     }
 
     // ── UI: Tab Switch ──
@@ -616,5 +653,6 @@
       try { navigator.serviceWorker.register('sw.js'); } catch(e) {}
     }
   </script>
+  <img src="不许上头-20260731031116378.png" class="bg-mascot">
 </body>
 </html>
