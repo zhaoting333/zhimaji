@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#f0f2f5">
   <title>止麻记</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="止麻记-icon-20260731033809674.png">
-  <link rel="apple-touch-icon" href="止麻记-icon-20260731033809674.png">
+  <link rel="icon" type="image/jpeg" href="e446f591924f3abe57fcc9e88b758b38.jpg">
+  <link rel="apple-touch-icon" href="e446f591924f3abe57fcc9e88b758b38.jpg">
   <style>
     * { margin:0; padding:0; box-sizing:border-box; }
     :root {
@@ -412,13 +412,18 @@
           '<div class="setting-info"><span class="setting-label">🃏 月对局提醒阈值</span><span class="setting-hint">超过此场次弹窗提醒</span></div>' +
           '<div class="setting-control"><input class="setting-input" id="sessionThreshold" type="number" value="' + s.sessionThreshold + '" min="0"></div>' +
         '</div>' +
-        '<button class="btn-submit" onclick="saveThresholds()" style="width:100%;margin-top:12px;">保存设置</button>';
+        '<button class="btn-submit" onclick="saveThresholds()" style="width:100%;margin-top:12px;">保存设置</button>' +
+        '<button class="btn-outline" onclick="resetAlerts()" style="margin-top:8px;">重新开启提醒</button>';
     }
     function saveThresholds() {
       const cig = parseInt(document.getElementById('cigThreshold').value) || 30;
       const ses = parseInt(document.getElementById('sessionThreshold').value) || 10;
       saveSettings({ cigThreshold: cig, sessionThreshold: ses });
       alert('提醒设置已保存！\n月抽烟 ≥ ' + cig + ' 根时提醒\n月对局 ≥ ' + ses + ' 场时提醒');
+    }
+    function resetAlerts() {
+      localStorage.removeItem('poker_alerts_closed');
+      alert('提醒已重新开启，下次超标时会再次弹出。');
     }
 
     // ── UI: Collapse ──
@@ -458,7 +463,6 @@
 
     // ── UI: Tab Switch ──
     var currentTab = 0;
-    var _alertsShown = false;
     function switchTab(idx) {
       currentTab = idx;
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -500,24 +504,29 @@
       // Settings form
       renderSettingsForm();
 
-      // Warnings (only once per overview visit)
-      if (!_alertsShown) {
-        _alertsShown = true;
+      // Warnings (once dismissed, never again)
+      if (!localStorage.getItem('poker_alerts_closed')) {
+        var hasAlert = false;
         if (stats.weekSessions >= 4) {
+          hasAlert = true;
           setTimeout(() => alert('本周对局已达 ' + stats.weekSessions + ' 场\n建议适当减少打牌频率，注意劳逸结合～'), 500);
         }
         if (stats.todayCigs > 8) {
+          hasAlert = true;
           setTimeout(() => alert('今日吸烟累计 ' + stats.todayCigs + ' 根\n吸烟有害健康，请注意控制～'), 800);
         }
         const settings = getSettings();
         const monthCigs = stats.monthRecords.reduce((s,r) => s + (r.cigarettes||0), 0);
         const monthSessions = stats.monthSessions;
         if (monthCigs > settings.cigThreshold) {
+          hasAlert = true;
           setTimeout(() => alert('本月吸烟累计 ' + monthCigs + ' 根（阈值 ' + settings.cigThreshold + ' 根）\n烟瘾一时爽，体检泪两行'), 1100);
         }
         if (monthSessions > settings.sessionThreshold) {
+          hasAlert = true;
           setTimeout(() => alert('本月对局已达 ' + monthSessions + ' 场（阈值 ' + settings.sessionThreshold + ' 场）\n小王同学~少摸两把，保住存款'), 1400);
         }
+        if (hasAlert) localStorage.setItem('poker_alerts_closed', '1');
       }
     }
 
